@@ -178,6 +178,7 @@ $("#expense-form").addEventListener("submit", (event) => {
     });
 
     event.target.reset();
+    saveExpenses();
     render();
 });
 
@@ -190,5 +191,6 @@ $("#expense-list").addEventListener("click", (event) => {
     if (index === -1) return;
 
     expenses.splice(index, 1);
+    saveExpenses();
     render();
 });
