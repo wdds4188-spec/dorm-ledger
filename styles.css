@@ -1,0 +1,305 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: sysytem-ui, -apple-system, "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    color: #fff;
+    background: #85878d;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+    padding: 80px 40px;
+    max-width: 1160px;
+    margin: 0 auto;
+}
+
+.hero-text {
+    max-width: 520px;
+}
+
+.hero-text h1 {
+    font-size: 80px;
+    line-height: 1.25;
+    margin-bottom: 16px;
+}
+
+.hero-text p {
+    color: #98bcdf;
+    margin-bottom: 40px;
+}
+
+.hero-text a {
+    display: inline-block;
+    padding: 14px 28px;
+    background: #2b6cf6;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.hero-img {
+    width: 480px;
+    max-width: 100%;
+    display: block;
+    border-radius: 14px;
+    background: #fff;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background: #bac9ea;
+}
+
+header p {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#features {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 60px 40px;
+}
+
+.nav-list {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+}
+
+.site-header a {
+    color: #1f2a37;
+    text-decoration: none;
+}
+
+.site-header a:hover {
+    color: #2b6cf6;
+}
+
+.features-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.features-card {
+    background: #fff;
+    padding: 28px;
+    border-radius: 12px;
+    color: #1f2328;
+}
+
+#features h2 {
+    margin-bottom: 28px;
+}
+
+.features-card h3 {
+    margin: 0 0 8px;
+}
+
+.features-card p {
+    margin: 0;
+    line-height: 1.7;
+}
+
+.scenes-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 28px;
+}
+
+.scenes-card {
+    background: #fff;
+    color: #1f2328;
+    padding: 28px;
+    border-radius: 12px;
+}
+
+.section {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+footer.section {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 32px;
+    padding-bottom: 40px;
+    font-size: 14px;
+    color: #c9ccd2;
+}
+
+footer p {
+    margin-bottom: 6px;
+    color: #cecece;
+}
+
+footer p:first-child {
+    coloor: #e5e5e5;
+}
+
+@media (max-width: 860px) {
+    .hero {
+        flex-direction: column;
+        padding: 48px 24px;
+        gap: 32px;
+    }
+
+    .hero-text {
+        max-width: 100%;
+    }
+
+    .hero-text h1 {
+        font-size: 48px;
+    }
+
+    .hero-img {
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 640px) {
+
+    .features-list,
+    .scenes-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+.features-card,
+.scenes-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.features-card.reveal:hover,
+.scenes-card.reveal:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.hero-text a {
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.hero-text a:hover {
+    background: #1f57cc;
+}
+
+.hero-text a:active {
+    transform: scale(0.97);
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-text>* {
+    animation: rise 0.6s ease backwards;
+}
+
+.hero-text h1 {
+    animation-delay: 0.005s;
+}
+
+.hero-text p {
+    animation-delay: 0.15s;
+}
+
+.hero-text a {
+    animation-delay: 0.25s;
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+body {
+    background: #1b1e24;
+}
+
+header {
+    background: #6e7a98;
+}
+
+
+h1,
+h2 {
+    color: #f5f7fa;
+}
+
+.hero-text p {
+    color: #b9c2d0;
+}
+
+footer p {
+    color: #c3c9d4;
+}
+
+footer p:last-child {
+    color: #8c93a3;
+}
+
+.site-header {
+    background: #14161b;
+}
+
+.site-header a {
+    color: #f2f5f9;
+}
