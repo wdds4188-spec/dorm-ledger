@@ -1,10 +1,33 @@
-const members = [
-    { id: 1, name: "我" },
-    { id: 2, name: "室友A" },
-    { id: 3, name: "室友B" },
-];
+/* 宿舍记账 · 纯前端逻辑 */
 
+/* ========== 1. 常量 ========== */
 const STORAGE_KEY = "dorm-ledger:v1";
+const MEMBER_KEY = "dorm-members:v1";
+const MAX_MEMBERS = 8;
+
+// 短选择器
+const $ = (selector) => document.querySelector(selector);
+
+// 新记录用时间戳作 id
+function nextId() {
+    return Date.now();
+}
+
+/* ========== 2. 存储读写 ========== */
+function loadMembers() {
+    const raw = localStorage.getItem(MEMBER_KEY);
+    if (!raw) return null;
+    try {
+        const data = JSON.parse(raw);
+        return Array.isArray(data) && data.length > 0 ? data : null;
+    } catch {
+        return null;
+    }
+}
+
+function saveMembers() {
+    localStorage.setItem(MEMBER_KEY, JSON.stringify(members));
+}
 
 function loadExpenses() {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -21,27 +44,44 @@ function saveExpenses() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
 }
 
+/* ========== 3. 初始数据 ========== */
+const members = loadMembers() ?? [
+    { id: 1, name: "我" },
+    { id: 2, name: "室友A" },
+    { id: 3, name: "室友B" },
+];
+
+// 金额统一以「分」为整数存储
 const expenses = loadExpenses() ?? [
     { id: 1, payerId: 1, amount: 3600, desc: "洗衣液", splitAmong: [1, 2, 3] },
     { id: 2, payerId: 2, amount: 4800, desc: "电费", splitAmong: [1, 2, 3] },
     { id: 3, payerId: 3, amount: 2400, desc: "垃圾袋", splitAmong: [1, 3] },
 ];
 
+/* ========== 4. 算账 ========== */
+// 统计每人实付与应出（分）
 function computeBalances() {
     const paid = {};
     const owed = {};
-    for (const m of members) { paid[m.id] = 0; owed[m.id] = 0; }
+    for (const m of members) {
+        paid[m.id] = 0;
+        owed[m.id] = 0;
+    }
 
     for (const e of expenses) {
         paid[e.payerId] += e.amount;
+
+        // 平摊除不尽的余数归付款人
         const n = e.splitAmong.length;
         const base = Math.floor(e.amount / n);
         owed[e.payerId] += e.amount - base * n;
         for (const id of e.splitAmong) owed[id] += base;
     }
+
     return { paid, owed };
 }
 
+// 净额 = 实付 − 应出，再用双指针贪心匹配债务人与债权人
 function settle() {
     const { paid, owed } = computeBalances();
     const debtors = [];
@@ -54,7 +94,8 @@ function settle() {
     }
 
     const transfers = [];
-    let i = 0, j = 0;
+    let i = 0;
+    let j = 0;
 
     while (i < debtors.length && j < creditors.length) {
         const amount = Math.min(debtors[i].amount, creditors[j].amount);
@@ -64,31 +105,27 @@ function settle() {
         if (debtors[i].amount === 0) i++;
         if (creditors[j].amount === 0) j++;
     }
+
     return transfers;
 }
 
-console.log(settle());
-
-function computeBalances() {
-    const paid = {};
-    const owed = {};
-    for (const m of members) { paid[m.id] = 0; owed[m.id] = 0; }
-
-    for (const e of expenses) {
-        paid[e.payerId] += e.amount;
-        const n = e.splitAmong.length;
-        const base = Math.floor(e.amount / n);
-        owed[e.payerId] += e.amount - base * n;
-        for (const id of e.splitAmong) owed[id] += base;
-    }
-    return { paid, owed };
+/* ========== 5. 渲染 ========== */
+function nameOf(id) {
+    const m = members.find((item) => item.id === id);
+    return m ? m.name : "未知";
 }
 
-const $ = (s) => document.querySelector(s);
-
-function nameOf(id) {
-    const m = members.find((m) => m.id === id);
-    return m ? m.name : "未知";
+function renderMembers() {
+    const box = $("#member-chips");
+    box.innerHTML = "";
+    for (const m of members) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = m.name;
+        input.maxLength = 8;
+        input.dataset.id = m.id;
+        box.appendChild(input);
+    }
 }
 
 function renderPayerOptions() {
@@ -96,9 +133,23 @@ function renderPayerOptions() {
     select.innerHTML = "";
     for (const m of members) {
         const opt = document.createElement("option");
-        opt.value = m.id;          // 注意：value 存进去会变成字符串
+        opt.value = m.id;
         opt.textContent = m.name;
         select.appendChild(opt);
+    }
+}
+
+function renderSplitOptions() {
+    const box = $("#split-options");
+    box.innerHTML = "";
+    for (const m of members) {
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.value = m.id;
+        cb.checked = true;
+        label.append(cb, m.name);
+        box.appendChild(label);
     }
 }
 
@@ -132,10 +183,16 @@ function renderSettlement() {
     const box = $("#settlement");
     box.innerHTML = "";
 
-    if (expenses.length === 0) { box.textContent = "还没有账目，先记一笔。"; return; }
+    if (expenses.length === 0) {
+        box.textContent = "还没有账目，先记一笔。";
+        return;
+    }
 
     const transfers = settle();
-    if (transfers.length === 0) { box.textContent = "都结清了，谁也不欠谁。"; return; }
+    if (transfers.length === 0) {
+        box.textContent = "都结清了，谁也不欠谁。";
+        return;
+    }
 
     const ul = document.createElement("ul");
     ul.className = "settle-list";
@@ -152,29 +209,87 @@ function render() {
     renderSettlement();
 }
 
-renderPayerOptions();
-render();
+/* ========== 6. 事件绑定 ========== */
+// 成员改名：change 提交，空名回退
+$("#member-chips").addEventListener("change", (event) => {
+    const input = event.target.closest("input[data-id]");
+    if (!input) return;
 
+    const name = input.value.trim();
+    if (name === "") {
+        alert("名字不能为空");
+        renderMembers();
+        return;
+    }
 
-function nextId() {
-    return Date.now();
-}
+    const m = members.find((item) => item.id === Number(input.dataset.id));
+    if (!m) return;
 
+    m.name = name;
+    saveMembers();
+    renderMembers();
+    renderPayerOptions();
+    render();
+});
+
+// 添加成员
+$("#member-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = $("#member-name").value.trim();
+
+    if (name === "") {
+        alert("写个名字");
+        return;
+    }
+    if (members.length >= MAX_MEMBERS) {
+        alert("最多 8 个人");
+        return;
+    }
+    if (members.some((m) => m.name === name)) {
+        alert("这个名字已经有了");
+        return;
+    }
+
+    members.push({ id: nextId(), name });
+    saveMembers();
+    $("#member-name").value = "";
+    renderMembers();
+    renderPayerOptions();
+    renderSplitOptions();
+    render();
+});
+
+// 记一笔
 $("#expense-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const payerId = Number($("#payer").value);
     const yuan = Number($("#amount").value);
     const desc = $("#desc").value.trim();
 
-    if (!Number.isFinite(yuan) || yuan <= 0) { alert("金额要大于 0"); return; }
-    if (desc === "") { alert("写一下买了什么"); return; }
+    if (!Number.isFinite(yuan) || yuan <= 0) {
+        alert("金额要大于 0");
+        return;
+    }
+    if (desc === "") {
+        alert("写一下买了什么");
+        return;
+    }
+
+    const splitAmong = Array.from(
+        document.querySelectorAll("#split-options input:checked")
+    ).map((cb) => Number(cb.value));
+
+    if (splitAmong.length === 0) {
+        alert("至少选一个分摊人");
+        return;
+    }
 
     expenses.push({
         id: nextId(),
         payerId,
         amount: Math.round(yuan * 100),
         desc,
-        splitAmong: members.map((m) => m.id),
+        splitAmong,
     });
 
     event.target.reset();
@@ -182,6 +297,7 @@ $("#expense-form").addEventListener("submit", (event) => {
     render();
 });
 
+// 删除账目
 $("#expense-list").addEventListener("click", (event) => {
     const btn = event.target.closest(".expense-del");
     if (!btn) return;
@@ -194,3 +310,9 @@ $("#expense-list").addEventListener("click", (event) => {
     saveExpenses();
     render();
 });
+
+/* 首次渲染 */
+renderMembers();
+renderPayerOptions();
+renderSplitOptions();
+render();

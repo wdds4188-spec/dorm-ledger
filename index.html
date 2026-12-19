@@ -72,6 +72,15 @@
         <h2>试试记一笔</h2>
         <p class="section-sub">下面的账目只会保存在你自己的浏览器中，不会上传</p>
 
+        <div class="members-bar">
+            <span class="members-title">成员</span>
+            <div id="member-chips" class="member-chips"></div>
+            <form id="member-form" class="member-form">
+                <input id="member-name" type="text" maxlength="8" placeholder="新成员名字">
+                <button type="submit">添加</button>
+            </form>
+        </div>
+
         <form id="expense-form" class="expense-form">
             <label>谁付的钱
                 <select id="payer"></select>
@@ -82,6 +91,10 @@
             <label>买了什么
                 <input id="desc" type="text" maxlength="20" placeholder="洗衣液">
             </label>
+            <fieldset class="split-field">
+                <legend>谁参与分摊</legend>
+                <div id="split-options" class="split-options"></div>
+            </fieldset>
             <button type="submit">记一笔</button>
         </form>
 
