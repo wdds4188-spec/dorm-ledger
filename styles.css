@@ -433,3 +433,33 @@ footer p:last-child {
 .split-options input[type="checkbox"] {
     margin: 0;
 }
+
+.members-title {
+    font-size: 14px;
+    color: #c3c9d4;
+}
+
+.member-chips input,
+.member-form input {
+    padding: 8px 10px;
+    border: 1px solid #3a3f4a;
+    border-radius: 8px;
+    background: #22262e;
+    color: #f2f5f9;
+    font: inherit;
+    font-size: 14px;
+}
+
+.member-chips input {
+    width: 92px;
+}
+
+.member-form button {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #2b6cf6;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}

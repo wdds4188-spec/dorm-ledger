@@ -229,6 +229,7 @@ $("#member-chips").addEventListener("change", (event) => {
     saveMembers();
     renderMembers();
     renderPayerOptions();
+    renderSplitOptions();
     render();
 });
 
@@ -293,6 +294,7 @@ $("#expense-form").addEventListener("submit", (event) => {
     });
 
     event.target.reset();
+    renderSplitOptions();
     saveExpenses();
     render();
 });
